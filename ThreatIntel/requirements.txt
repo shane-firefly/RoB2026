@@ -1,0 +1,25 @@
+# Core API and HTTP
+openai>=1.0.0
+requests>=2.31.0
+
+# Parsing and Scraping
+feedparser>=6.0.10
+beautifulsoup4>=4.12.0
+lxml>=4.9.0
+html5lib>=1.1
+
+# Configuration and Data Validation
+pyyaml>=6.0
+pydantic>=2.0.0
+python-dotenv>=1.0.0
+
+# CLI and Output
+click>=8.1.0
+jinja2>=3.1.0
+rich>=13.0.0
+
+# Utilities
+tenacity>=8.2.0
+python-dateutil>=2.8.0
+pytz>=2023.3
+tiktoken>=0.5.0

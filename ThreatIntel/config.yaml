@@ -1,0 +1,101 @@
+# Threat Intelligence Summarizer Configuration
+
+# OpenAI API Configuration
+openai:
+  api_key: ${OPENAI_API_KEY}  # Set this in your .env file or environment
+  model: "gpt-4-turbo-preview"  # Options: gpt-4-turbo-preview, gpt-4, gpt-3.5-turbo
+  max_tokens: 500  # Maximum tokens per article abstract
+  temperature: 0.3  # Lower = more focused, Higher = more creative
+  executive_summary_tokens: 1000  # Tokens for executive summary
+
+# Threat Intelligence Sources
+sources:
+  - name: "The Hacker News"
+    url: "https://thehackernews.com"
+    type: "auto"  # auto, rss, or scrape
+    rss_url: "https://thehackernews.com/feeds/posts/default"
+    enabled: true
+    scraping:  # Fallback if RSS fails
+      article_selector: "article.blog-item"
+      title_selector: "h2.entry-title"
+      link_selector: "a.story-link"
+      description_selector: "div.excerpt"
+
+  - name: "Krebs on Security"
+    url: "https://krebsonsecurity.com"
+    type: "rss"
+    rss_url: "https://krebsonsecurity.com/feed/"
+    enabled: true
+
+  - name: "Bleeping Computer"
+    url: "https://www.bleepingcomputer.com"
+    type: "rss"
+    rss_url: "https://www.bleepingcomputer.com/feed/"
+    enabled: true
+
+  - name: "Dark Reading"
+    url: "https://www.darkreading.com"
+    type: "rss"
+    rss_url: "https://www.darkreading.com/rss.xml"
+    enabled: true
+
+  - name: "Security Week"
+    url: "https://www.securityweek.com"
+    type: "rss"
+    rss_url: "https://www.securityweek.com/feed/"
+    enabled: true
+
+  - name: "Threatpost"
+    url: "https://threatpost.com"
+    type: "rss"
+    rss_url: "https://threatpost.com/feed/"
+    enabled: false  # Disable sources you don't want to fetch
+
+# Fetching Configuration
+fetching:
+  user_agent: "ThreatIntel-Summarizer/1.0"
+  timeout: 30  # Request timeout in seconds
+  max_articles_per_source: 10  # Limit articles to control costs
+  respect_robots_txt: true
+  rate_limit_delay: 1.0  # Delay between requests in seconds
+  retry_attempts: 3
+  retry_backoff: 2.0
+
+# Summarization Configuration
+summarization:
+  executive_summary_prompt: |
+    You are a cybersecurity analyst. Analyze the following threat intelligence articles
+    and provide a concise executive summary highlighting key threats, trends, and
+    actionable insights. Focus on: critical vulnerabilities, active threat actors,
+    emerging attack vectors, and recommended actions.
+
+    IMPORTANT: Format your response using HTML tags only (not markdown). Use:
+    - <strong> for bold text (not **text**)
+    - <em> for emphasis (not *text*)
+    - <ul> and <li> for bullet lists
+    - <ol> and <li> for numbered lists
+    - <p> for paragraphs
+    - <h3> or <h4> for section headings if needed
+    Do not use markdown syntax like **, *, #, or - for lists.
+
+  article_abstract_prompt: |
+    Summarize the following cybersecurity article in 2-3 sentences. Focus on the
+    key threat, impact, and any recommended actions or mitigations.
+
+  batch_size: 5
+  enable_caching: true
+
+# Output Configuration
+output:
+  directory: "./output"
+  filename_template: "threat_intel_report_{date}.html"
+  date_format: "%Y-%m-%d_%H%M%S"
+  include_source_content: false
+  styling_theme: "dark"  # dark or light
+
+# Logging Configuration
+logging:
+  level: "INFO"  # DEBUG, INFO, WARNING, ERROR, CRITICAL
+  log_file: "./logs/threatintel.log"
+  console_output: true
+  json_format: false
